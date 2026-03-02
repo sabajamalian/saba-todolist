@@ -1,0 +1,116 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f5f5f5;
+  position: relative;
+}
+
+.row:hover {
+  background: #fafafa;
+}
+
+.row:hover .menuButton {
+  opacity: 1;
+}
+
+.bullet {
+  color: #999;
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border-radius: 4px;
+}
+
+.content:hover {
+  background: #f0f0f0;
+}
+
+.input {
+  flex: 1;
+  font-size: 14px;
+  padding: 4px 8px;
+  border: 2px solid #db4c3f;
+  border-radius: 4px;
+  outline: none;
+}
+
+.menuContainer {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menuButton {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #999;
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0;
+  transition: all 0.15s;
+  padding: 0;
+}
+
+.menuButton:hover {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.menuBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 120px;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.menuItem:hover {
+  background: #f5f5f5;
+}
+
+.menuItemDanger {
+  color: #db4c3f;
+}

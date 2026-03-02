@@ -138,3 +138,102 @@
 - Query params (`?list=<id>`) enable URL sharing and navigation
 - Inline editing pattern (click-to-edit) matches Todoist UX
 - Permission enforcement happens server-side; frontend just disables unavailable actions
+
+### M3 — Sharing (Completed)
+
+**New Components Built:**
+- `/src/components/ShareDialog.tsx` - Modal for sharing lists with email entry, permission selection, and share management
+- Updated `/src/components/ListDetail.tsx` - Added "Share" button in header (owner only)
+- Updated `/src/components/Sidebar.tsx` - Shows 👥 badge on shared lists
+
+**API Integration:**
+- `/src/api/client.ts` - Added share functions: fetchShares, shareList, revokeShare
+- `/src/types/lists.ts` - Added ListShare, ShareListRequest types; added is_shared to List type
+
+**UI/UX Features:**
+- **Share Dialog:**
+  - Email input with permission dropdown (read/write)
+  - Lists current shares with names, emails, permissions
+  - Remove button to revoke access
+  - Error handling for user not found
+  - Modal overlay with backdrop click-to-close
+- **List Detail Header:**
+  - "Share" button visible only to list owner
+  - Positioned next to menu button for consistent layout
+- **Sidebar:**
+  - Shared lists show 👥 emoji badge
+  - Helps users quickly identify which lists are collaborative
+
+**Design Patterns:**
+- Modal dialog pattern with backdrop overlay
+- Form submission with real-time error display
+- Optimistic updates when sharing/revoking (immediate UI feedback)
+- Permission checks in UI (share button only for owners)
+- Consistent red accent (#db4c3f) for primary actions
+
+### M4 — Templates (Completed)
+
+**New Components Built:**
+- `/src/components/TemplateDetail.tsx` - Template view with items, editing, and apply actions
+- `/src/components/TemplateItemRow.tsx` - Individual template item with edit/delete menu
+- Updated `/src/pages/TemplatesPage.tsx` - Complete templates page with sidebar and detail view
+
+**New Hooks:**
+- `/src/hooks/useTemplates.ts` - Manages templates state and CRUD operations
+- `/src/hooks/useTemplates.ts#useTemplateItems` - Manages template items for a given template
+
+**API Integration:**
+- `/src/api/client.ts` - Complete template API functions:
+  - Templates: fetchTemplates, createTemplate, updateTemplate, deleteTemplate
+  - Template Items: fetchTemplateItems, createTemplateItem, updateTemplateItem, deleteTemplateItem
+  - Apply: applyTemplate (supports new_list and existing_list targets)
+- `/src/types/lists.ts` - Template, TemplateItem, and request/response types
+
+**UI/UX Features:**
+- **Templates Page:**
+  - Left sidebar with templates list (similar to lists sidebar)
+  - "+ button" to create new template with inline form
+  - Active template highlighted with red accent background
+  - Main content area shows selected template details
+  - Empty state with helpful messaging
+- **Template Detail:**
+  - Click title to rename (owner only)
+  - Template items shown as bullet list (not checkboxes)
+  - Click item content to edit inline
+  - "⋯" menu per item for edit/delete actions
+  - Add item input at bottom
+  - "Apply Template" button with dropdown menu
+- **Apply Template Actions:**
+  1. "Create new list" - Shows inline form for new list title, creates list from template
+  2. "Add to existing list" - Shows list picker dropdown, adds items to selected list
+  - Apply menu auto-closes after successful application
+  - Lists refetch after template application to show new/updated lists
+
+**Navigation Pattern:**
+- Templates page uses URL query params (`?template=<id>`) for template selection
+- Consistent with lists page navigation pattern
+- Direct URL sharing works (e.g., `/templates?template=abc123`)
+- Route already existed in sidebar from M1
+
+**Design Consistency:**
+- Templates page layout mirrors lists page structure
+- Same inline editing pattern (click-to-edit with blur/Enter/Escape)
+- Same menu button pattern (⋯ with dropdown)
+- Consistent spacing, colors, typography
+- Mobile-responsive sidebar and content areas
+
+**Technical Decisions:**
+- Used React hooks pattern (useTemplates, useTemplateItems) matching existing code
+- Query params for template selection instead of React Router params
+- CSS Modules for scoped styling
+- TypeScript strict types for all API responses and props
+- Optimistic UI updates in hooks (update state immediately)
+- Dropdown menu with backdrop overlay pattern
+- Template items use bullets (•) instead of checkboxes (differentiates from list items)
+
+**Known Limitations & Future Work:**
+- No drag-and-drop reordering for template items
+- Delete confirmations use browser confirm() (could be custom modal)
+- No visual feedback during template application (could add loading spinner)
+- Apply menu requires two clicks (select action, then submit) - could be streamlined
+- No template preview before applying

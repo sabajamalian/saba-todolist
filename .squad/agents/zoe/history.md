@@ -101,6 +101,61 @@
 - Ready to start M3 tests (templates, MCP) when those phases begin
 - Consider adding integration tests that span multiple endpoints (e.g., create list → add items → share → verify access)
 
+### 2025-01-20: M3 (Sharing) + M4 (Templates) Test Suites
+
+**What I Did:**
+- Wrote M3 sharing tests (30 tests in sharing.test.ts)
+  - POST /api/lists/:id/share (share with read/write permissions)
+  - DELETE /api/lists/:id/share/:userId (revoke sharing)
+  - GET /api/lists/:id/shares (get all shares for a list)
+  - Permission enforcement for read-only users (view only, cannot modify)
+  - Permission enforcement for write users (can edit list/items, but not share/delete list)
+  - Edge cases (non-existent user, duplicate shares, sharing with self)
+- Wrote M4 template tests (49 tests in templates.test.ts)
+  - Template CRUD (create, read, update, delete)
+  - Only owner can delete template
+  - Template item CRUD (create, read, update, delete items)
+  - Apply template to new list (creates list with items from template)
+  - Apply template to existing list (appends items after current max sort_order)
+  - Apply to existing list checks write permission (owner or write permission required)
+  - Apply preserves sort order
+  - Template with no items can be applied (creates empty list or doesn't append anything)
+
+**Key Technical Decisions:**
+1. **Sharing via email lookup**: Share endpoint accepts user email and looks up user ID. Returns 404 if user doesn't exist (no invitation system for MVP).
+2. **Duplicate share updates permission**: If a user is already shared on a list, re-sharing updates the permission level (read → write or write → read).
+3. **Owner-only operations**: Only list owner can share, revoke shares, view shares list, and delete the list. Write users cannot share or delete.
+4. **Template application targets**: Two modes: "new_list" (creates new list) and "existing_list" (appends to existing list). Existing list mode checks write permission.
+5. **Sort order preservation**: When applying templates, items maintain their relative order. For existing lists, new items start after the current max sort_order.
+6. **Empty templates**: Templates with no items can be created and applied successfully (creates empty list or appends nothing).
+
+**Test Coverage:**
+- Sharing: 30 tests covering all share operations, permission enforcement, edge cases
+- Templates: 49 tests covering template CRUD, template item CRUD, apply to new/existing lists, permission checks
+- Total: 79 new tests (+ 118 from M1+M2 = 197 total)
+- All tests passing ✅
+
+**Patterns Established:**
+- Share endpoint uses email lookup pattern (consistent with PRD user discovery model)
+- Permission checks follow established pattern: 401 unauthenticated → 403 unauthorized → 403 insufficient permissions
+- Template apply endpoint uses `target` field with enum validation ("new_list" | "existing_list")
+- Duplicate share updates instead of errors (better UX, matches modern sharing patterns)
+- Read-only tests mount necessary routes in beforeEach to avoid 404s
+
+**Blockers/Issues:**
+- Initial test run had 4 failures in "Shared list access - Read permission" tests because routes weren't mounted. Fixed by adding route mounting in beforeEach.
+
+**Cross-Team Impact:**
+- **For Jayne:** These tests define the exact API contracts for sharing and templates. All endpoints, request/response formats, and error messages are specified.
+- **For Kaylee:** Share UI will need email input for sharing. Template UI needs to support both "create new list" and "add to existing list" modes.
+- **For Wash:** No new dependencies. Tests use existing vitest/supertest infrastructure.
+
+**Next Steps:**
+- Tests are ready for Jayne to implement against
+- May need minor adjustments once Jayne's actual routes are in place
+- Ready to start M5 tests (MCP) when that phase begins
+- Consider adding integration tests for full workflows (create template → apply to list → share list → verify collaborator access)
+
 ### 2025-03-02: M2 Cross-Agent Coordination
 
 **Cross-Team Integration:**

@@ -111,7 +111,73 @@ Tests are located in `packages/server/src/__tests__/` and run via Vitest.
 
 ## Deployment to Azure
 
-See `.squad/decisions/inbox/wash-m1-devops.md` for detailed deployment guide and GitHub Actions workflow configuration.
+### Prerequisites
+- Azure subscription
+- Azure App Service (Linux Node.js 20+ runtime recommended)
+- GitHub repository with Actions enabled
+- Azure OIDC federated identity credentials configured
+
+### Required Environment Variables (App Service Configuration)
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `PORT` | API server port (default: 3000) | `3000` |
+| `SQLITE_DB_PATH` | Path to SQLite database (use `/home/data/app.db` on App Service) | `/home/data/app.db` |
+| `OAUTH_ISSUER` | Google OAuth issuer | `https://accounts.google.com` |
+| `OAUTH_CLIENT_ID` | Google OAuth client ID | (from Google Cloud Console) |
+| `OAUTH_CLIENT_SECRET` | Google OAuth client secret | (from Google Cloud Console) |
+| `OAUTH_REDIRECT_URI` | OAuth callback (use your App Service domain) | `https://myapp.azurewebsites.net/api/auth/google/callback` |
+| `MCP_BASE_URL` | Base URL for MCP endpoint | `https://myapp.azurewebsites.net/mcp` |
+| `SESSION_SECRET` | Secure random string for session encryption | Use `openssl rand -base64 32` |
+
+### Required GitHub Secrets (via OIDC)
+
+Set these in your GitHub repository settings:
+
+| Secret | Description |
+|--------|-------------|
+| `AZURE_CLIENT_ID` | Azure app registration client ID |
+| `AZURE_TENANT_ID` | Azure tenant ID |
+| `AZURE_SUBSCRIPTION_ID` | Azure subscription ID |
+| `AZURE_WEBAPP_NAME` | Your App Service name |
+
+### Setup Steps
+
+1. **Create Azure App Service**
+   ```bash
+   az appservice plan create --name MyPlan --resource-group MyRG --sku B1 --is-linux
+   az webapp create --resource-group MyRG --plan MyPlan --name myapp --runtime "NODE|20-lts"
+   ```
+
+2. **Configure OIDC in Azure**
+   - Register your GitHub repo in Azure Entra ID
+   - Create a federated identity credential for your GitHub repo
+
+3. **Set Environment Variables in App Service**
+   - In Azure Portal: App Service → Configuration → Application settings
+   - Add each environment variable from the table above
+
+4. **Add GitHub Secrets**
+   - Go to GitHub repo → Settings → Secrets and variables → Actions
+   - Add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_WEBAPP_NAME`
+
+5. **Configure Persistent Storage**
+   - Create an Azure Storage account and file share
+   - In App Service → Configuration → Path mappings
+   - Mount the file share to `/home/data`
+   - Alternatively, use App Service's built-in `/home` persistent storage (Linux only)
+
+6. **Deploy**
+   ```bash
+   git push origin main
+   ```
+   GitHub Actions will automatically build, test, and deploy to Azure App Service.
+
+### Startup Configuration
+
+- **Linux App Service**: Uses `npm start` (configured in `package.json`)
+- **Windows App Service**: Uses `web.config` and IIS host (included in repo)
+- **Data persistence**: SQLite database stored in `/home/data/app.db`
 
 ## Contributing
 

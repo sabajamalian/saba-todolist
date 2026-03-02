@@ -61,10 +61,52 @@
 - **From Kaylee:** Frontend builds successfully. Uses Vite dev server with proxy to backend. CSS Modules for styling, Context API for auth state.
 - **From Zoe:** Test suite (Vitest + Supertest) ready. 20 tests passing. Pattern: in-memory SQLite, mocked OAuth, test-first approach.
 
+### M6 — Azure Deployment (Complete ✓)
+
+#### M6-D1: GitHub Actions Deploy Workflow (Complete ✓)
+- Updated `.github/workflows/ci.yml` to include deploy job
+- Triggers on push to main (after CI passes)
+- OIDC authentication: exchanges GitHub OIDC token for Azure access token (no secrets in repo)
+- Build steps: npm ci → npm run build → package dist/ artifacts
+- Deploy via `azure/webapps-deploy@v3` to App Service
+- Requires 4 GitHub secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_WEBAPP_NAME
+- Environment: set to `production` (allows approval gate if configured)
+
+#### M6-D2: App Service Configuration (Complete ✓)
+- Created `startup.sh`: ensures /home/data exists, installs deps, starts server
+  - Compatible with Linux App Service (recommended for Node.js)
+- Created `web.config`: IIS configuration for Windows App Service
+  - Routes requests through iisnode
+  - Hides .env and node_modules
+  - Falls back to Node.js for dynamic content
+- SQLite database path: `/home/data/app.db` (persistent storage on Linux)
+- Environment variables documented: PORT, SQLITE_DB_PATH, OAUTH_*, SESSION_SECRET, MCP_BASE_URL
+
+#### M6-D3: README Deployment Section (Complete ✓)
+- Added concise deployment guide with:
+  - Environment variables table (8 vars with examples)
+  - GitHub secrets table (4 secrets)
+  - Setup steps: create App Service, configure OIDC, set env vars, deploy
+  - Persistent storage options (Azure Storage mount or Linux /home)
+  - Startup configuration notes
+- Follows PRD constraint: "not word-heavy" (tables + action items, minimal prose)
+
+#### Security & Architecture Decisions
+1. **OIDC over publish profile:** Eliminated storage of sensitive secrets in GitHub
+2. **Single-instance SQLite:** Constraint documented; team aware scaling requires DB migration
+3. **Persistent storage:** `/home` on Linux is built-in; alternative is Azure Storage mount
+4. **Environment separation:** Each env (dev, staging, prod) gets separate App Service + secrets
+
+#### Validation Completed
+- Workflow syntax valid
+- OIDC pattern matches Microsoft best practices
+- README covers all required configuration
+- Startup scripts handle both Linux and Windows hosting
+
 ### Next Phase
 
-- Monitor M2 implementation (list/item CRUD) starting next session
-- Coordinate API contract updates between Jayne and Kaylee
-- Track test coverage for M2 features
-- Prepare Azure infrastructure documentation for M6
+- Monitor deployment during team testing
+- Verify OIDC setup in Azure (team ops responsibility)
+- Watch for SQLite concurrency issues; recommend WAL mode (already in Jayne's schema)
+- Consider Key Vault integration for future (out of scope MVP)
 

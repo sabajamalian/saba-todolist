@@ -9,11 +9,13 @@ const OAUTH_CLIENT_ID = process.env.OAUTH_CLIENT_ID!;
 const OAUTH_CLIENT_SECRET = process.env.OAUTH_CLIENT_SECRET!;
 const OAUTH_REDIRECT_URI = process.env.OAUTH_REDIRECT_URI || 'http://localhost:3000/api/auth/google/callback';
 
-if (!OAUTH_CLIENT_ID || !OAUTH_CLIENT_SECRET) {
-  console.warn('⚠️  OAUTH_CLIENT_ID and OAUTH_CLIENT_SECRET must be set in environment');
-}
-
 export function configureGoogleAuth() {
+  if (!OAUTH_CLIENT_ID || !OAUTH_CLIENT_SECRET) {
+    console.warn('⚠️  OAUTH_CLIENT_ID and OAUTH_CLIENT_SECRET not set. Google OAuth is disabled.');
+    console.warn('⚠️  Set these environment variables to enable authentication.');
+    return;
+  }
+
   passport.use(
     new GoogleStrategy(
       {

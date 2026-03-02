@@ -8,6 +8,10 @@ import 'dotenv/config';
 import { runMigrations } from './db/migrate.js';
 import { configureGoogleAuth } from './auth/google.js';
 import authRoutes from './routes/auth.js';
+import listRoutes from './routes/lists.js';
+import itemRoutes from './routes/items.js';
+import sharingRoutes from './routes/sharing.js';
+import templateRoutes from './routes/templates.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,10 +61,12 @@ app.get('/health', (_req, res) => {
 
 // Mount routes
 app.use('/api/auth', authRoutes);
-// TODO: Mount other route modules
-// app.use('/api/lists', listRoutes);
-// app.use('/api/items', itemRoutes);
-// app.use('/api/templates', templateRoutes);
+app.use('/api/lists', listRoutes);
+app.use('/api/lists', sharingRoutes); // Sharing routes for /lists/:id/share
+app.use('/api', itemRoutes); // Item routes include both /lists/:id/items and /items/:id paths
+app.use('/api/templates', templateRoutes);
+app.use('/api', templateRoutes); // Template item routes for /template-items/:id
+// TODO: Mount MCP handler
 // app.use('/mcp', mcpHandler);
 
 // In production, serve the built web app

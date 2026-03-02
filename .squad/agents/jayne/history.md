@@ -114,6 +114,67 @@ DELETE /api/items/:id          (requireAuth + write)
 - Add share management UI components (coordinate with Kaylee)
 - Coordinate API response shapes with Kaylee for frontend integration
 
+### 2025-03-01: M3+M4 Sharing and Templates Complete
+
+**What I Built:**
+- Complete sharing API with email-based user lookup
+- Full template CRUD service with template items
+- Template application to new or existing lists with permission checks
+- All routes properly mounted with Zod validation
+
+**Key Files:**
+- `packages/server/src/services/sharing.ts` - Share list with user by email, remove share, get list shares
+- `packages/server/src/routes/sharing.ts` - POST /lists/:id/share, DELETE /lists/:id/share/:userId, GET /lists/:id/shares
+- `packages/server/src/services/templates.ts` - Template and template item CRUD, applyTemplate logic
+- `packages/server/src/routes/templates.ts` - Full template REST API with 11 endpoints
+- `packages/server/src/index.ts` - Updated to mount sharing and template routes
+
+**M3 Sharing Implementation:**
+- POST /api/lists/:id/share - Owner only, lookup user by email, create or update list_shares entry
+- Returns 404 "User not found" if email doesn't match existing user
+- Upsert logic: creates new share or updates permission if already exists
+- DELETE /api/lists/:id/share/:userId - Owner only, removes sharing
+- GET /api/lists/:id/shares - Owner only, returns shares with user info (email, name, avatar)
+
+**M4 Templates Implementation:**
+```
+GET    /api/templates              (requireAuth)
+POST   /api/templates              (requireAuth)
+PATCH  /api/templates/:id          (requireAuth + ownership check)
+DELETE /api/templates/:id          (requireAuth + ownership check)
+GET    /api/templates/:id/items    (requireAuth + ownership check)
+POST   /api/templates/:id/items    (requireAuth + ownership check)
+PATCH  /api/template-items/:id     (requireAuth + ownership check)
+DELETE /api/template-items/:id     (requireAuth + ownership check)
+POST   /api/templates/:id/apply    (requireAuth + ownership check)
+```
+
+**Template Apply Logic:**
+- "new_list" target: creates list with template title (or custom title), copies all template items with sortOrder 0,1,2...
+- "existing_list" target: validates write access to target list, appends items after current max sortOrder
+- Permission validation ensures user has write access before appending to existing list
+- Returns 400 with error message if validation fails
+
+**Architecture Decisions:**
+- Sharing routes mounted on /api/lists for list-level operations
+- Template routes mounted on /api/templates and /api for template-item routes
+- Manual ownership checks in template routes (not using requireListAccess middleware since templates are separate entities)
+- Template items use same auto-incrementing sortOrder pattern as list items
+- Zod schemas enforce title (1-255 chars), content (1-1000 chars), UUID validation for listId
+
+**What Works:**
+- TypeScript build succeeds with no errors
+- All routes properly typed and validated
+- Sharing lookup by email with proper error handling
+- Template application handles both new and existing list targets
+- Permission checks prevent unauthorized access to templates and lists
+
+**Next Steps for M5:**
+- Implement MCP server endpoint at /mcp
+- Add MCP tools: list_lists, get_list, add_list_item, toggle_list_item, create_list_from_template
+- Ensure MCP auth uses same OAuth validation as API
+- Test end-to-end with ChatGPT MCP client
+
 ### 2025-03-02: M2 Cross-Agent Coordination
 
 **Cross-Team Integration:**
