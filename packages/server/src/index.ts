@@ -12,6 +12,7 @@ import listRoutes from './routes/lists.js';
 import itemRoutes from './routes/items.js';
 import sharingRoutes from './routes/sharing.js';
 import templateRoutes from './routes/templates.js';
+import mcpRoutes from './routes/mcp.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,8 +67,7 @@ app.use('/api/lists', sharingRoutes); // Sharing routes for /lists/:id/share
 app.use('/api', itemRoutes); // Item routes include both /lists/:id/items and /items/:id paths
 app.use('/api/templates', templateRoutes);
 app.use('/api', templateRoutes); // Template item routes for /template-items/:id
-// TODO: Mount MCP handler
-// app.use('/mcp', mcpHandler);
+app.use('/mcp', mcpRoutes); // MCP endpoint for ChatGPT and other MCP clients
 
 // In production, serve the built web app
 if (NODE_ENV === 'production') {
