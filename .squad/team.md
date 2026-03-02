@@ -17,4 +17,19 @@
 | Wash | DevOps | Azure deployment, GitHub Actions, CI/CD | ⚙️ |
 | Zoe | Tester | Tests, quality, edge cases | 🧪 |
 | Scribe | (silent) | Memory, decisions, session logs | 📋 |
+| @copilot | Coding Agent | Autonomous issue pickup, branches, draft PRs | 🤖 |
 | Ralph | Work Monitor | Work queue, backlog, keep-alive | 🔄 |
+
+## @copilot Capability Profile
+
+| Capability | Fit | Notes |
+|------------|-----|-------|
+| Single-file bug fixes | 🟢 | Ideal — scoped, clear acceptance |
+| Multi-file feature implementation | 🟡 | Works if well-described in issue |
+| Test writing | 🟢 | Good at generating test cases |
+| Refactoring | 🟡 | Needs clear scope in issue |
+| Architecture/design | 🔴 | Requires team discussion first |
+| CI/CD and infra | 🔴 | Needs human oversight |
+| Documentation | 🟢 | README, inline docs, comments |
+
+<!-- copilot-auto-assign: true -->

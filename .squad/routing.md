@@ -27,3 +27,7 @@
 | deploy, Azure, Actions, CI, CD, pipeline, infra, secrets | Wash |
 | test, spec, edge case, coverage, quality | Zoe |
 | architecture, design, scope, trade-off, decision | Mal |
+
+## @copilot Routing
+
+Issues labeled `squad:copilot` are auto-assigned to @copilot. Best fit: single-file fixes, test writing, docs. Lead (Mal) triages suitability before labeling.
