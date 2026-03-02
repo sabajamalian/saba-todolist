@@ -46,3 +46,16 @@
 4. After OAuth callback, user is redirected back to app
 5. Protected routes verify user is authenticated before rendering
 6. Logout calls `/api/auth/logout` and redirects to login
+
+**Cross-Team Learnings:**
+- **From Jayne:** Database schema & OAuth complete. Auth endpoints ready at `/api/auth/me`, `/api/auth/google`, `/api/auth/google/callback`, `/api/auth/logout`. User object includes id, email, name, photo_url. Session-based auth with httpOnly cookies.
+- **From Zoe:** Auth flow tested (9 tests passing). Tests validate user creation, logout, session serialization. Pattern: mocked OAuth, in-memory database.
+- **From Wash:** CI pipeline active. Vite dev server proxies `/api` to backend on localhost:3000. Local dev: `npm run dev` starts both servers concurrently.
+
+**Next Steps for M2:**
+- Fetch lists from backend API endpoint (to be defined by Jayne)
+- Display lists in Sidebar with active selection
+- Build ListDetail component showing list items
+- Add create/edit/delete list modals
+- Implement item UI components (checkboxes, titles, dates)
+- Coordinate API contracts with Jayne (list/item response schemas)

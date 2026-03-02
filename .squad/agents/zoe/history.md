@@ -31,7 +31,18 @@
 - WAL mode doesn't apply to in-memory databases (returns 'memory' instead). Adjusted test to accept both.
 - Passport serialization test needed async/await pattern instead of done callback.
 
+**Cross-Team Learnings:**
+- **From Jayne:** Database schema and migrations complete (6 tables: users, lists, list_items, list_shares, templates, template_items). Auth routes implemented. Foreign keys and indexes validated by tests.
+- **From Kaylee:** Frontend routing and auth context complete. Uses /api/auth/me to check auth status. Protected routes pattern established.
+- **From Wash:** CI pipeline (GitHub Actions) active. Local dev: `npm run dev` starts both servers. Tests run via `npm test`. npm cache enabled for fast builds.
+- **From Mal:** Architecture finalized. Monorepo with npm workspaces. M1–M6 milestones decomposed. Ready for M2 list/item tests.
+
+**Adjustment for Real Code:**
+- M1 tests embed schema directly (will import real migrations from migrate.ts in future)
+- Auth tests mock OAuth (pattern established; can extend to other services)
+- Tests use in-memory SQLite for speed (pattern can be extended to M2+ features)
+
 **Next Steps:**
-- Wait for Jayne's M1 implementation (auth routes, database migrations)
-- May need minor test adjustments once real code is in place
 - Ready to start M2 tests (list CRUD, permissions, items) once M2 begins
+- May need minor adjustments once real code lands (import migrate.ts, real service implementations)
+- Add permission middleware tests (owner/write/read checks) in M2

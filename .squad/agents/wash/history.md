@@ -54,3 +54,17 @@
 - Kaylee: Frontend code builds, ready to implement M1-F1–F2
 - Zoe: Test infrastructure ready (vitest configured), ready to implement M1-T1–T2
 
+### Cross-Team Learnings (Post M1)
+
+- **From Mal:** Architecture finalized. Stack: TypeScript + Node.js 20, Express, React 18 + Vite, Drizzle + SQLite, Passport.js. Monorepo: npm workspaces. All M1–M6 work items decomposed.
+- **From Jayne:** Database schema and migrations complete. Auth endpoints ready. Server starts migrations on boot. Database file configurable via SQLITE_DB_PATH env var.
+- **From Kaylee:** Frontend builds successfully. Uses Vite dev server with proxy to backend. CSS Modules for styling, Context API for auth state.
+- **From Zoe:** Test suite (Vitest + Supertest) ready. 20 tests passing. Pattern: in-memory SQLite, mocked OAuth, test-first approach.
+
+### Next Phase
+
+- Monitor M2 implementation (list/item CRUD) starting next session
+- Coordinate API contract updates between Jayne and Kaylee
+- Track test coverage for M2 features
+- Prepare Azure infrastructure documentation for M6
+
