@@ -318,3 +318,219 @@ npm run dev
 - WAL mode can't be fully tested with in-memory databases (accepted trade-off)
 - Tests may need minor adjustments when real code lands
 - Mocked OAuth doesn't catch Google API changes (acceptable for unit tests)
+
+---
+
+## 6. M2 Lists — Permission Middleware Architecture
+
+**Date:** 2025-03-01  
+**Author:** Jayne (Backend Dev)  
+**Status:** Implemented  
+**Milestone:** M2
+
+### Decision
+
+Implemented permission middleware that works for both list-level and item-level routes using a single `requireListAccess(permission)` function.
+
+### Implementation
+
+The middleware:
+1. Extracts the authenticated user from the request
+2. Determines the listId either from URL params (list routes) or by querying the item's listId (item routes)
+3. Calls `getUserPermissionForList()` to check if user is owner or has a share record
+4. Validates that the user's permission meets the required level
+5. Stores listId and permission in the request for downstream use
+
+Permission hierarchy:
+- **owner**: Can do everything (create/read/update/delete lists, share, revoke)
+- **write**: Can read list + CRUD items + edit list title (but NOT delete list or manage shares)
+- **read**: Can only view list and items (no modifications)
+
+### Rationale
+
+**Why single middleware for lists and items:**
+- Avoids code duplication
+- Ensures consistent permission logic across all routes
+- Item operations need list permission checks anyway (items inherit list permissions)
+
+**Why intelligent listId resolution:**
+- List routes have listId in params.id directly
+- Item routes need to query the item first to get its listId
+- Middleware detects route type by checking path (/lists/ vs /items/)
+
+**Why owner-only DELETE:**
+- Prevents accidental list deletion by collaborators
+- Owner has full control over list lifecycle
+- Write permission is sufficient for all item operations
+
+### Alternatives Considered
+
+1. **Separate middleware for lists vs items**: Would duplicate permission logic
+2. **Pass listId explicitly**: Would require route handlers to pass context, breaking middleware pattern
+3. **Owner + editor roles only**: Too coarse-grained, doesn't support read-only sharing
+
+### Impact
+
+- Routes can declaratively specify permission requirements: `requireListAccess('read')`
+- Permission checks happen before route handlers execute
+- 401 for unauthenticated, 403 for insufficient permissions, 404 if item doesn't exist
+- Zod validation happens after auth/permission checks (fail fast on security, then validate data)
+
+---
+
+## 7. M2 Lists — Frontend Architecture
+
+**Date:** 2025-03-01  
+**Author:** Kaylee (Frontend Dev)  
+**Status:** Implemented  
+**Milestone:** M2
+
+### Decision 1: URL Query Params for List Selection
+
+**Choice:** Use URL query params (`?list=<id>`) instead of React Router path params (`/lists/:id`)
+
+**Rationale:**
+- Cleaner URLs: `/?list=abc123` vs `/lists/abc123`
+- Easier to share: Query params work with the root route
+- Simpler routing: No need for nested routes or route changes
+- Future-proof: Can add more query params (filters, search) without route restructuring
+
+**Implementation:** Both Sidebar and ListsPage use `useSearchParams()` to read/write the `list` param.
+
+### Decision 2: Inline Editing Pattern
+
+**Choice:** Click-to-edit for list titles and item content with blur/Enter to save, Escape to cancel
+
+**Rationale:**
+- Todoist-style UX (familiar pattern)
+- No modals needed (faster interaction)
+- Keyboard-friendly (Enter/Escape)
+- Visual feedback with border color change
+
+### Decision 3: Custom Hooks for State Management
+
+**Choice:** `useLists()` and `useItems()` hooks instead of Context API or external state library
+
+**Rationale:**
+- Simpler than Redux/Zustand for this scale
+- Colocates API calls with state updates
+- Supports optimistic updates easily
+- Loading/error states built-in
+- Re-usable across components
+
+### Decision 4: Overflow Menus for Actions
+
+**Choice:** "⋯" button with dropdown for list/item actions instead of always-visible buttons
+
+**Rationale:**
+- Cleaner UI (progressive disclosure)
+- More space for content
+- Todoist-style pattern
+- Hidden until hover (reduce visual noise)
+
+### Decision 5: No Drag-and-Drop for M2
+
+**Choice:** Defer drag-and-drop reordering to M3 (shared lists milestone)
+
+**Rationale:**
+- M2 focuses on basic CRUD
+- Drag-and-drop adds complexity (library needed, touch support, etc.)
+- sort_order field exists in API but manual editing deferred
+- Can add later without breaking changes
+
+### Decision 6: Error Handling Strategy
+
+**Choice:** Simple console.error for now, no toast notifications
+
+**Rationale:**
+- M2 is MVP - focus on happy path
+- Can add toast library (react-hot-toast, sonner) in polish phase
+- Console errors useful for development
+- API errors are rare with proper auth
+
+### Consequences
+
+**Positive:**
+- Clean, intuitive Todoist-inspired UI
+- Fast interactions (no modals, inline editing)
+- Modular hooks pattern enables code reuse
+- Type-safe throughout with TypeScript
+
+**Trade-offs:**
+- Query params are less traditional than route params (but enable better sharing)
+- No advanced error feedback (console.error only)
+- Simplified state management (may need Redux/Zustand in future)
+
+---
+
+## 8. M2 Lists — Testing Strategy
+
+**Date:** 2025-03-01  
+**Author:** Zoe (Tester)  
+**Status:** Implemented  
+**Milestone:** M2
+
+### Decision
+
+Implemented proactive testing approach with three comprehensive test suites covering all CRUD operations and permission scenarios before Jayne's implementation.
+
+### Test Structure
+
+- **lists.test.ts** (24 tests): List CRUD with permission checks
+- **items.test.ts** (26 tests): Item CRUD with auto-increment sort_order
+- **permissions.test.ts** (48 tests): Systematic permission enforcement verification
+
+### Technical Approach
+
+- Use raw better-sqlite3 API in tests (not Drizzle ORM) for simplicity
+- Mock authentication via `x-user-id` header instead of full session setup
+- Create fresh in-memory database with full schema for each test suite
+- Inline route implementations in test files (will be replaced by real routes)
+
+### Key Patterns
+
+- Permission checks: 401 (unauthenticated) → 403 (unauthorized) → 403 (insufficient permissions)
+- Validation: required fields → format checks → business rules
+- Helper function `checkListAccess()` returns both access status and permission level
+- Boolean assertions use 0/1 (SQLite stores booleans as integers)
+- Timestamp tests need 1100ms delay (unixepoch has 1-second resolution)
+
+### Rationale
+
+**Why proactive testing:**
+- Validates API contract understanding before implementation
+- Serves as executable specification for Jayne (implementer)
+- Catches design issues early
+- Enables parallel development (tests written while Jayne codes)
+
+**Why raw SQLite in tests:**
+- Simpler than mocking Drizzle ORM
+- Tests focus on API contracts, not ORM details
+- Easier to understand and maintain
+
+**Why mock auth with headers:**
+- Avoids complex session/passport setup in tests
+- Still validates permission logic correctly
+- Tests run faster (no session overhead)
+- Easier to switch between users in single test
+
+### Coverage
+
+**Lists:** 24 tests covering POST/GET/PATCH/DELETE list operations with permission checks  
+**Items:** 26 tests covering GET/POST/PATCH/DELETE/toggle item operations with sort_order  
+**Permissions:** 48 tests systematically verifying all permission levels across all operations  
+**Total M2:** 98 new tests (+ 20 from M1 = 118 total, all passing)
+
+### Consequences
+
+**Positive:**
+- 98 comprehensive tests ready for M2 implementation
+- Clear API contract documented in test assertions
+- All permission scenarios covered (owner, write, read, unauthorized, unauthenticated)
+- Edge cases tested (concurrent edits, cascading deletes, duplicate shares)
+- Same patterns extend to M3+ features
+
+**Trade-offs:**
+- Tests contain inline route implementations (cleanup when real routes land)
+- Timestamp tests take 1.1s each (slow but necessary for unixepoch resolution)
+- May need minor adjustments when Jayne's routes differ from test implementations
