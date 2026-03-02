@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "universes_allowed": "all",
+  "max_capacity_per_universe": 25,
+  "overflow_strategy": "diegetic_expansion"
+}

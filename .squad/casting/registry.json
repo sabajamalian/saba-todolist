@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "persistent_name": "Mal",
+      "role": "Lead",
+      "universe": "firefly",
+      "created_at": "2026-03-02T01:25:42Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Kaylee",
+      "role": "Frontend Dev",
+      "universe": "firefly",
+      "created_at": "2026-03-02T01:25:42Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Jayne",
+      "role": "Backend Dev",
+      "universe": "firefly",
+      "created_at": "2026-03-02T01:25:42Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Wash",
+      "role": "DevOps",
+      "universe": "firefly",
+      "created_at": "2026-03-02T01:25:42Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Zoe",
+      "role": "Tester",
+      "universe": "firefly",
+      "created_at": "2026-03-02T01:25:42Z",
+      "legacy_named": false,
+      "status": "active"
+    }
+  ]
+}
