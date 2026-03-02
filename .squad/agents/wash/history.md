@@ -110,3 +110,33 @@
 - Watch for SQLite concurrency issues; recommend WAL mode (already in Jayne's schema)
 - Consider Key Vault integration for future (out of scope MVP)
 
+### 2025-03-02: M6 Deployment & Full Build Complete
+
+**Final Status:** ✅ Azure deployment ready, all workflows configured, documentation complete
+
+**M6 Deliverables Finalized:**
+- GitHub Actions deploy job with OIDC (no secrets in repo) ✅
+- Startup script for Linux App Service ✅
+- Web.config for Windows IIS routing ✅
+- README deployment section (tables + checklist format) ✅
+- SQLite persistence configuration documented ✅
+
+**Cross-Team Integration:**
+- **Jayne:** MCP server ready for deployment. Database migrations run on startup. All environment variables documented and configurable.
+- **Kaylee:** Web app built as static files in dist/public/. Vite production build optimized and tested.
+- **Zoe:** All 234 tests passing. No deployment blockers or configuration issues found.
+- **Mal:** Architecture decisions documented. Full session log and orchestration logs compiled.
+
+**Deployment Architecture Validated:**
+- OIDC flow removes need for publish profile secrets ✅
+- SQLite persistence at /home/data/app.db on Linux ✅
+- Single-instance constraint documented (no concurrent writes) ✅
+- All required env vars documented with examples ✅
+- CI pipeline validates all steps before deployment ✅
+
+**Next Phase:**
+- Team creates App Service and configures Azure OIDC (ops responsibility)
+- Monitor first deployment for environment variable issues
+- Validate SQLite persistence works correctly in cloud
+- Test end-to-end functionality post-deployment
+
