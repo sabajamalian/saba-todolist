@@ -1,0 +1,88 @@
+import express from 'express';
+import cors from 'cors';
+import session from 'express-session';
+import passport from 'passport';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import 'dotenv/config';
+import { runMigrations } from './db/migrate.js';
+import { configureGoogleAuth } from './auth/google.js';
+import authRoutes from './routes/auth.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-secret-change-in-production';
+const NODE_ENV = process.env.NODE_ENV || 'development';
+
+// Run database migrations on startup
+try {
+  runMigrations();
+} catch (error) {
+  console.error('Failed to run migrations:', error);
+  process.exit(1);
+}
+
+// Configure session
+app.use(session({
+  secret: SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: NODE_ENV === 'production', // HTTPS only in production
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+  },
+}));
+
+// Configure CORS
+app.use(cors({
+  origin: NODE_ENV === 'production' ? false : 'http://localhost:5173', // Vite dev server
+  credentials: true,
+}));
+
+app.use(express.json());
+
+// Initialize Passport
+configureGoogleAuth();
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Health check
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Mount routes
+app.use('/api/auth', authRoutes);
+// TODO: Mount other route modules
+// app.use('/api/lists', listRoutes);
+// app.use('/api/items', itemRoutes);
+// app.use('/api/templates', templateRoutes);
+// app.use('/mcp', mcpHandler);
+
+// In production, serve the built web app
+if (NODE_ENV === 'production') {
+  const webDistPath = path.join(__dirname, '../../web/dist');
+  app.use(express.static(webDistPath));
+  
+  // SPA fallback - serve index.html for all non-API routes
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(webDistPath, 'index.html'));
+  });
+}
+
+// Error handling middleware
+app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`📦 Environment: ${NODE_ENV}`);
+});
+
+export default app;
